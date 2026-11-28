@@ -7,6 +7,15 @@ The current project has two parts:
 1. **Frontend** — Next.js app, best deployed on Vercel.
 2. **Backend** — Python FastAPI app, best deployed on Render, Railway or Fly.io.
 
+### Live URLs for this submission
+
+- GitHub repository: https://github.com/iyyappan-tsn/amla-autonomous-ml-agent
+- Deployed frontend: https://amla-autonomous-ml-agent.vercel.app
+- Deployed backend health: https://amla-python-backend.onrender.com/health
+- PDF report: `docs/PROJECT_REPORT.pdf`
+
+The deployed frontend has `PYTHON_BACKEND_URL` set to `https://amla-python-backend.onrender.com`. A live end-to-end check confirmed model generation, `.joblib` download, SHAP PNG, single prediction and batch CSV prediction.
+
 Submit both URLs plus the GitHub repository and PDF report.
 
 ## What to include in the repository

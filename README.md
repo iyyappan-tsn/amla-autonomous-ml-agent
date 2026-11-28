@@ -2,6 +2,15 @@
 
 AMLA is a full-stack application with a React/Next.js frontend and a real Python FastAPI machine-learning backend. It accepts a CSV/XLSX dataset, runs a tool-calling agent, trains multiple candidate models with scikit-learn/XGBoost, evaluates them with cross-validation and a held-out split, explains results with SHAP or permutation importance, and exports a reusable `.joblib` model. Trained models can then be used for single-record and batch predictions.
 
+## Live deployment
+
+- Frontend: https://amla-autonomous-ml-agent.vercel.app
+- Backend health: https://amla-python-backend.onrender.com/health
+- Source: https://github.com/iyyappan-tsn/amla-autonomous-ml-agent
+- Report: `docs/PROJECT_REPORT.pdf`
+
+The deployed frontend was verified end to end with the sample churn dataset: real model generation, `.joblib` download, SHAP PNG, single prediction and batch CSV prediction all returned HTTP 200.
+
 ## Architecture
 
 | Layer | Technology | Purpose |

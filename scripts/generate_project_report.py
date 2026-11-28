@@ -140,7 +140,7 @@ cover_box = Table([
     [p("<b>Project version</b>", cell), p("0.1.0", cell)],
     [p("<b>Report date</b>", cell), p("28 November 2026", cell)],
     [p("<b>Project location</b>", cell), p("D:\\amla-app", cell)],
-    [p("<b>Current status</b>", cell), p("Full-stack implementation with verified Python FastAPI backend", cell)],
+    [p("<b>Current status</b>", cell), p("Deployed full-stack implementation with verified Python FastAPI backend", cell)],
 ], colWidths=[45 * mm, 110 * mm])
 cover_box.setStyle(TableStyle([
     ("GRID", (0, 0), (-1, -1), 0.6, LINE),
@@ -218,7 +218,7 @@ workflow = [
     ["12", "The Predictions page uses the artifact for single-record and batch CSV inference."],
 ]
 story += [make_table(workflow, [18 * mm, 156 * mm])]
-story += [Spacer(1, 3 * mm), p("Verified end to end: sample CSV upload, backend run, proxied .joblib download (5,480 bytes), SHAP PNG (60,809 bytes), single prediction and batch CSV prediction all returned HTTP 200.", small)]
+story += [Spacer(1, 3 * mm), p("Verified end to end locally and on the deployed stack: sample CSV upload, backend run, proxied .joblib download (5,480 bytes), SHAP PNG (75,210 bytes), single prediction and batch CSV prediction all returned HTTP 200.", small)]
 story.append(PageBreak())
 
 # Status matrix
@@ -287,13 +287,15 @@ roadmap = [
     ["7. Evaluation depth", "Add ROC-AUC, per-class reports and calibration plots.", "Richer model comparison."],
 ]
 story += [make_table(roadmap, [30 * mm, 88 * mm, 56 * mm])]
-story += [p("10. Recommended Deployment and Submission Method", h1)]
+story += [p("10. Deployment and Submission Method", h1)]
 story += bullets([
-    "Push the source code to a GitHub repository.",
-    "Deploy the Next.js frontend on Vercel with PYTHON_BACKEND_URL pointing to the FastAPI service.",
-    "Deploy the Python backend on Render, Railway or Fly.io using backend/requirements.txt.",
+    "GitHub repository: https://github.com/iyyappan-tsn/amla-autonomous-ml-agent",
+    "Deployed frontend (Vercel): https://amla-autonomous-ml-agent.vercel.app",
+    "Deployed backend health (Render): https://amla-python-backend.onrender.com/health",
+    "The Vercel project sets PYTHON_BACKEND_URL to the Render service URL and redeploys automatically from the main branch.",
     "Submit the GitHub link, deployed frontend URL, backend health URL, and this PDF report.",
 ])
+story += [Spacer(1, 2 * mm), p("The deployed frontend was verified with the sample churn dataset: a real model was trained, the .joblib artifact and SHAP PNG were downloaded, and both single-record and batch CSV predictions succeeded.", small)]
 story += [p("11. Conclusion", h1)]
 story += [p(
     "AMLA now satisfies the core original vision: a user uploads a dataset, a tool-calling agent performs real ML engineering, models are trained and compared with proper libraries, results are explained visually, a reusable .joblib model is downloaded, and predictions are available for new records."
