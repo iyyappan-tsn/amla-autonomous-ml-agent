@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+__pycache__/
+*.py[cod]
+backend/artifacts/
+backend/amla.db
+.venv/
