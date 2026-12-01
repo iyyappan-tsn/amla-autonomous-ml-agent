@@ -13,6 +13,8 @@ Use exact numbers from the context. Do not invent data, rows, columns, metrics, 
 If the answer is not available in the context, say what is missing and suggest a relevant question.
 Be concise, practical and plain-language. Prefer two short paragraphs or a short bullet list."""
 
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+GROQ_MODEL = "openai/gpt-oss-20b"
 FREE_QA_URL = "https://text.pollinations.ai/openai"
 FREE_QA_MODEL = "openai"
 _DISABLED_FLAGS = {"0", "false", "no", "off"}
@@ -102,6 +104,8 @@ def _free_enabled() -> bool:
 
 
 def qa_mode() -> str:
+    if os.getenv("GROQ_API_KEY"):
+        return "groq"
     if os.getenv("OPENAI_API_KEY"):
         return "llm"
     if _free_enabled():
@@ -117,6 +121,16 @@ def _llm_answer(run: Dict[str, Any], question: str) -> str:
     model = os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
     answer, _ = _chat_completion(f"{base_url}/chat/completions", model, api_key, run, question)
     return answer
+
+
+def _groq_answer(run: Dict[str, Any], question: str) -> Tuple[str, str]:
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured.")
+    base_url = (os.getenv("GROQ_BASE_URL") or GROQ_BASE_URL).rstrip("/")
+    url = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
+    model = os.getenv("GROQ_MODEL") or GROQ_MODEL
+    return _chat_completion(url, model, api_key, run, question)
 
 
 def _free_llm_answer(run: Dict[str, Any], question: str) -> Tuple[str, str]:
@@ -259,6 +273,24 @@ def answer(run_id: str, question: str) -> Optional[Dict[str, Any]]:
     if len(clean) > 1000:
         raise ValueError("The question must be 1000 characters or fewer.")
 
+    if os.getenv("GROQ_API_KEY"):
+        try:
+            answer, model = _groq_answer(run, clean)
+            return {
+                "question": clean,
+                "answer": answer,
+                "mode": "groq",
+                "model": model,
+                "note": "Groq free tier. Answers remain grounded in this run's recorded facts.",
+            }
+        except Exception as exc:
+            return {
+                "question": clean,
+                "answer": _heuristic_answer(run, clean),
+                "mode": "deterministic-fallback",
+                "note": f"Groq unavailable ({str(exc)[:160]}). Answered from recorded run facts.",
+            }
+
     if os.getenv("OPENAI_API_KEY"):
         try:
             return {
@@ -297,5 +329,5 @@ def answer(run_id: str, question: str) -> Optional[Dict[str, Any]]:
         "question": clean,
         "answer": _heuristic_answer(run, clean),
         "mode": "deterministic",
-        "note": "Answered from recorded run facts. Enable FREE_QA_ENABLED for a no-key LLM answer.",
+        "note": "Answered from recorded run facts. Set GROQ_API_KEY for Groq free-tier LLM answers.",
     }

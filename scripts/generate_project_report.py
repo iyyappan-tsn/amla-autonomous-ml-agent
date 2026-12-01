@@ -166,7 +166,7 @@ story += [p(
     "The agent layer calls real tools. With an OpenAI-compatible key it uses tool calling to plan and observe actual tool results. Without a key, the same verified tools run deterministically. Both modes produce real metrics and real artifacts; no results are fabricated."
 )]
 story += [p(
-    "The result screens now include richer visual analysis: feature-type donut charts, numeric histograms, column-level missing-value bars, grouped cross-validation versus held-out comparisons and a common-scale classification metric profile. An Ask About Your Data assistant answers natural-language questions from the stored run facts. It uses an OpenAI-compatible chat model when OPENAI_API_KEY is configured, a free no-key Pollinations model otherwise, and a deterministic fact-based answer engine when no LLM is available."
+    "The result screens now include richer visual analysis: feature-type donut charts, numeric histograms, column-level missing-value bars, grouped cross-validation versus held-out comparisons and a common-scale classification metric profile. An Ask About Your Data assistant answers natural-language questions from the stored run facts. It prefers Groq's free-tier openai/gpt-oss-20b model when GROQ_API_KEY is configured, then an OpenAI-compatible model, then a no-key fallback provider, and finally a deterministic fact-based answer engine."
 )]
 story += [p("2. Exact Technology Versions", h1)]
 story += [p("Installed versions were read from the active frontend packages and Python environment in D:\\amla-app.")]
@@ -203,9 +203,9 @@ arch = [
     ["Agent layer", "backend/app/agent.py", "Real tool definitions and optional LLM tool-calling loop"],
     ["ML engine", "backend/app/ml.py", "pandas, sklearn, XGBoost, SHAP, metrics, joblib export"],
     ["Visualization", "components/charts.tsx", "Accessible SVG donut, histogram, missing-value and score charts"],
-    ["Data assistant", "backend/app/ask.py", "Run-grounded Q&A with free or paid LLM, plus deterministic facts fallback"],
+    ["Data assistant", "backend/app/ask.py", "Run-grounded Q&A with Groq, OpenAI, free fallback and deterministic facts"],
     ["Persistence", "backend/app/store.py", "SQLite runs and steps; artifacts on disk"],
-    ["LLM", "OpenAI-compatible chat/completions with tools; Pollinations free endpoint", "Optional planner/observer and Q&A; deterministic fallback"],
+    ["LLM", "Groq OpenAI-compatible API; OpenAI-compatible tool calling; Pollinations fallback", "Optional planner/observer and Q&A; deterministic fallback"],
 ]
 story += [make_table(arch, [30 * mm, 58 * mm, 86 * mm])]
 story += [p("4. Actual Workflow: Upload to Download", h1)]
@@ -247,7 +247,7 @@ status_rows = [
     ["Metric profile", "Implemented", "Accuracy, precision, recall and F1 shown on a common-scale bar profile."],
     ["Confusion matrix heatmap", "Implemented", "Actual matrix values rendered as a heatmap grid."],
     ["Feature importance / SHAP", "Implemented", "SHAP for tree/linear models, permutation importance fallback."],
-    ["Ask about the data", "Implemented", "Run-grounded Q&A with free no-key LLM, optional OpenAI LLM and deterministic facts fallback."],
+    ["Ask about the data", "Implemented", "Run-grounded Q&A with Groq free tier, optional OpenAI LLM, no-key fallback and deterministic facts."],
     ["Downloadable .joblib model", "Implemented", "Serialized fitted sklearn/XGBoost pipeline."],
     ["Single prediction", "Implemented", "JSON record posted to /api/runs/{id}/predict."],
     ["Batch prediction CSV export", "Implemented", "CSV upload returns a predictions CSV download."],
@@ -268,7 +268,7 @@ story += bullets([
     "Single-record and batch prediction workflows are both exposed in the UI.",
     "SHAP summary plot, confusion matrix, metric profile and feature-importance bars are visible in the generated-model screen.",
     "Dataset Insights adds feature-type, numeric-distribution and missing-value visualizations without a chart dependency.",
-    "Ask About Your Data provides grounded answers from recorded facts and improves to free-form LLM answers through a free no-key provider or an optional configured key.",
+    "Ask About Your Data provides grounded answers from recorded facts and improves to free-form LLM answers through Groq's free tier, an optional OpenAI-compatible key, or a no-key fallback provider.",
     "The agent executes real tools; LLM planning is optional and never fabricates metrics.",
     "Demo data is explicitly labelled, and real runs show the actual agent mode.",
     "Next.js proxy keeps browser requests same-origin while using a separate Python backend.",
@@ -277,7 +277,7 @@ story += [p("7. Remaining Limitations", h1)]
 story += bullets([
     "XML upload is not supported; only CSV, XLS and XLSX are accepted.",
     "Datasets are capped at 5,000 rows per run to keep deployment costs predictable.",
-    "LLM tool calling requires an API key. Free-form Q&A can use a rate-limited no-key provider; if it is unavailable, deterministic fact-based answers are used.",
+    "LLM tool calling requires an API key. Free-form Q&A prefers Groq's free tier with a free key; without a key it can use a rate-limited no-key provider, and deterministic fact-based answers remain available.",
     "Q&A reads the stored run payload and does not query a live database or external dataset.",
     "Progress is shown as an indeterminate working state, not live streamed per-tool events.",
     "SQLite persistence is local to the backend container; Supabase can be added for shared history.",
