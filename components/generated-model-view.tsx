@@ -6,6 +6,8 @@ import { DEMO_RUN } from "@/lib/demo-data";
 import { useLastRun } from "./run-store";
 import { formatNumber, formatPercent } from "@/lib/utils";
 import type { AgentRun, FeatureImportance } from "@/lib/types";
+import { MetricBars } from "./charts";
+import { DataAskPanel } from "./data-ask-panel";
 
 function proxyPath(path?: string | null) {
   if (!path) return null;
@@ -116,6 +118,28 @@ export function GeneratedModelView() {
         )}
       </section>
 
+      {!isRegression && (
+        <section className="card p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold">Metric Profile</h2>
+              <p className="mt-1 text-xs text-muted">Held-out classification metrics drawn on a common 0–100% scale.</p>
+            </div>
+            <span className="badge-brand">Held-out test set</span>
+          </div>
+          <div className="mt-5">
+            <MetricBars
+              items={[
+                { label: "Accuracy", value: run.model.accuracy, color: "#6c4cf1" },
+                { label: "Precision", value: run.model.precision, color: "#8b6cf5" },
+                { label: "Recall", value: run.model.recall, color: "#a78bfa" },
+                { label: "F1 score", value: run.model.f1, color: "#c4b5fd" },
+              ]}
+            />
+          </div>
+        </section>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card p-5 sm:p-6">
           <h2 className="text-base font-bold">Dataset Information</h2>
@@ -151,7 +175,7 @@ export function GeneratedModelView() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-bold">SHAP Summary Plot</h2>
-              <p className="mt-1 text-xs text-muted">Feature attribution produced by the selected tree model.</p>
+              <p className="mt-1 text-xs text-muted">Feature attribution produced by the selected model.</p>
             </div>
             <span className="badge-brand font-mono">{run.featureImportanceMethod ?? "shap"}</span>
           </div>
@@ -172,6 +196,8 @@ export function GeneratedModelView() {
           View Model Report <ArrowRight className="size-3" />
         </Link>
       </section>
+
+      <DataAskPanel runId={run.id} enabled={!isDemo} />
     </div>
   );
 }

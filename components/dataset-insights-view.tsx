@@ -6,6 +6,8 @@ import { DEMO_RUN } from "@/lib/demo-data";
 import { useLastRun } from "./run-store";
 import { formatNumber } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { DonutChart, HistogramChart, MissingValuesChart } from "./charts";
+import { DataAskPanel } from "./data-ask-panel";
 
 export function DatasetInsightsView() {
   const run = useLastRun(DEMO_RUN);
@@ -17,6 +19,26 @@ export function DatasetInsightsView() {
   const totalTypes = profile.featureTypes.numeric + profile.featureTypes.categorical + profile.featureTypes.boolean || 1;
   const columns = profile.preview[0] ? Object.keys(profile.preview[0]) : [];
   const isDemo = !run.artifactUrl || run.id === DEMO_RUN.id;
+  const numericColumns = columns.filter((column) =>
+    profile.preview.some((row) => {
+      const value = row[column];
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value)));
+    }),
+  );
+  const numericColumn = numericColumns.find((column) => column !== run.target) ?? numericColumns[0];
+  const numericValues = numericColumn
+    ? profile.preview.flatMap((row) => {
+        const raw = row[numericColumn];
+        if (raw === null || raw === undefined || String(raw).trim() === "") return [];
+        const value = Number(raw);
+        return Number.isFinite(value) ? [value] : [];
+      })
+    : [];
+  const typeSegments = [
+    { label: "Numeric", value: profile.featureTypes.numeric, color: "#6c4cf1" },
+    { label: "Categorical", value: profile.featureTypes.categorical, color: "#a78bfa" },
+    { label: "Boolean", value: profile.featureTypes.boolean, color: "#c4b5fd" },
+  ];
 
   const previewRows = useMemo(() => {
     if (!sortColumn) return profile.preview;
@@ -61,19 +83,17 @@ export function DatasetInsightsView() {
         <Metric label="Duplicates Removed" value={formatNumber(profile.duplicates)} tone="warning" />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
         <section className="card p-5 sm:p-6">
           <h2 className="text-base font-bold">Feature Types</h2>
           <p className="mt-1 text-xs text-muted">{profile.columns} total columns</p>
-          <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-subtle">
-            <FeatureBar value={profile.featureTypes.numeric} total={totalTypes} className="bg-brand" />
-            <FeatureBar value={profile.featureTypes.categorical} total={totalTypes} className="bg-[#a78bfa]" />
-            <FeatureBar value={profile.featureTypes.boolean} total={totalTypes} className="bg-[#c4b5fd]" />
-          </div>
-          <div className="mt-5 space-y-3">
-            <FeatureLegend label="Numeric" value={profile.featureTypes.numeric} total={totalTypes} color="bg-brand" />
-            <FeatureLegend label="Categorical" value={profile.featureTypes.categorical} total={totalTypes} color="bg-[#a78bfa]" />
-            <FeatureLegend label="Boolean" value={profile.featureTypes.boolean} total={totalTypes} color="bg-[#c4b5fd]" />
+          <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
+            <DonutChart segments={typeSegments} centerLabel="columns" />
+            <div className="w-full space-y-3">
+              <FeatureLegend label="Numeric" value={profile.featureTypes.numeric} total={totalTypes} color="bg-brand" />
+              <FeatureLegend label="Categorical" value={profile.featureTypes.categorical} total={totalTypes} color="bg-[#a78bfa]" />
+              <FeatureLegend label="Boolean" value={profile.featureTypes.boolean} total={totalTypes} color="bg-[#c4b5fd]" />
+            </div>
           </div>
         </section>
 
@@ -94,6 +114,29 @@ export function DatasetInsightsView() {
               text={profile.duplicates > 0 ? `${profile.duplicates} exact duplicate rows removed before splitting.` : "No duplicate rows detected."}
             />
             <Note icon={<Info className="size-4 text-brand" />} text={`Target column: ${run.target}`} />
+          </div>
+        </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold">Numeric Distribution</h2>
+              <p className="mt-1 text-xs text-muted">Preview histogram for a numeric feature.</p>
+            </div>
+            {numericColumn && <span className="badge-brand font-mono">{numericColumn}</span>}
+          </div>
+          <div className="mt-5">
+            <HistogramChart values={numericValues} unit="rows" />
+          </div>
+        </section>
+
+        <section className="card p-5 sm:p-6">
+          <h2 className="text-base font-bold">Missing Values by Column</h2>
+          <p className="mt-1 text-xs text-muted">A quick column-level scan of the preview rows.</p>
+          <div className="mt-5">
+            <MissingValuesChart headers={columns} rows={profile.preview} />
           </div>
         </section>
       </div>
@@ -153,6 +196,8 @@ export function DatasetInsightsView() {
           </div>
         )}
       </section>
+
+      <DataAskPanel runId={run.id} enabled={!isDemo} />
     </div>
   );
 }
@@ -166,10 +211,6 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: "
       </p>
     </article>
   );
-}
-
-function FeatureBar({ value, total, className }: { value: number; total: number; className: string }) {
-  return <span className={className} style={{ width: `${(value / total) * 100}%` }} />;
 }
 
 function FeatureLegend({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {

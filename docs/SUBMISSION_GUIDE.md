@@ -16,7 +16,9 @@ The current project has two parts:
 
 The deployed frontend has `PYTHON_BACKEND_URL` set to `https://amla-python-backend.onrender.com`. A live end-to-end check confirmed model generation, `.joblib` download, SHAP PNG, single prediction and batch CSV prediction.
 
-Submit both URLs plus the GitHub repository and PDF report.
+The current build also includes richer SVG dataset/model charts and an **Ask About Your Data** panel. Q&A uses the recorded run facts, works without a key through a deterministic fallback, and upgrades to free-form LLM answers when `OPENAI_API_KEY` is set on the backend.
+
+This is the final year project of **Iyyappan S**. Submit both URLs plus the GitHub repository and PDF report.
 
 ## What to include in the repository
 
@@ -61,7 +63,7 @@ Use GitHub credentials through Git Credential Manager. Do not paste a token into
 4. Build command: `pip install -r requirements.txt`.
 5. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 6. Add optional environment variables:
-   - `OPENAI_API_KEY`
+   - `OPENAI_API_KEY` (enables LLM tool calling and free-form data Q&A)
    - `OPENAI_MODEL`
    - `OPENAI_BASE_URL`
 7. Deploy and copy the service URL.

@@ -1,6 +1,6 @@
 # AMLA — Exact Technology Versions
 
-Generated from the installed frontend packages and the Python packages installed for the FastAPI backend on 2026-11-28.
+Generated from the installed frontend packages and the Python packages installed for the FastAPI backend on 2026-12-01.
 
 ## Runtime
 
@@ -66,5 +66,6 @@ The full pinned transitive dependency list is in `backend/requirements.txt`.
 - The frontend is Next.js 16 + React 19 + TypeScript.
 - The ML backend is Python 3.12 + FastAPI.
 - The LLM uses an OpenAI-compatible tool-calling loop when `OPENAI_API_KEY` is configured.
-- Without an LLM key, the same Python tools run deterministically.
+- The same key enables free-form answers in the Ask About Your Data panel.
+- Without an LLM key, the same Python tools and fact-based Q&A run deterministically.
 - No real API keys are stored in the repository. `.env.example` contains placeholders only.

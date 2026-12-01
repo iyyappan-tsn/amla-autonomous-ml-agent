@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("alex.chen@company.com");
+  const [email, setEmail] = useState("username@company.com");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -79,7 +79,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <form onSubmit={submit} className="mt-7 space-y-5">
               <div>
                 <label className="label" htmlFor="email">
-                  Email address
+                  Company email
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
@@ -89,10 +89,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="alex.chen@company.com"
+                    placeholder="username@company.com"
                     className="input pl-10"
                   />
                 </div>
+                <p className="mt-2 text-xs text-muted">Use your workspace email, for example username@company.com.</p>
               </div>
 
               <div>

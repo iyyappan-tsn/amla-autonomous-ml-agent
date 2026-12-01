@@ -38,8 +38,15 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <div className="mt-10 border-t border-line pt-6 text-xs text-muted">
-          © 2026 AMLA. All rights reserved.
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 AMLA. All rights reserved.</span>
+          <span>
+            Final year project of{" "}
+            <a href="https://github.com/iyyappan-tsn" target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
+              Iyyappan S
+            </a>
+            .
+          </span>
         </div>
       </div>
     </footer>

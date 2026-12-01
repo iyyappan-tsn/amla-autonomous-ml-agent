@@ -6,6 +6,7 @@ import { DEMO_RUN } from "@/lib/demo-data";
 import { useLastRun } from "./run-store";
 import { cn, formatPercent } from "@/lib/utils";
 import type { CandidateMetric } from "@/lib/types";
+import { ScoreComparisonChart } from "./charts";
 
 type SortKey = "name" | "accuracy" | "precision" | "recall" | "f1" | "gap" | "cvScore";
 
@@ -14,7 +15,6 @@ export function AlgorithmPerformanceView() {
   const isClassification = run.task === "classification";
   const [sortKey, setSortKey] = useState<SortKey>("cvScore");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const maxF1 = Math.max(0.0001, ...run.candidates.map((candidate) => Math.abs(candidate.f1)));
 
   const sorted = useMemo(() => {
     return [...run.candidates].sort((a, b) => {
@@ -52,30 +52,19 @@ export function AlgorithmPerformanceView() {
       )}
 
       <section className="card p-5 sm:p-6">
-        <div>
-          <h2 className="text-base font-bold">Candidate Algorithm Comparison</h2>
-          <p className="mt-1 text-xs text-muted">
-            Real cross-validation and held-out evaluation across {run.candidates.length} candidate pipelines.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold">Candidate Algorithm Comparison</h2>
+            <p className="mt-1 text-xs text-muted">
+              Real cross-validation and held-out evaluation across {run.candidates.length} candidate pipelines.
+            </p>
+          </div>
+          <span className="badge-brand">
+            CV vs held-out {isClassification ? "F1" : "R²"}
+          </span>
         </div>
-        <div className="mt-6 space-y-4">
-          {run.candidates.map((candidate) => (
-            <div key={candidate.name} className="grid gap-2 sm:grid-cols-[220px_1fr_140px] sm:items-center">
-              <div className="flex items-center gap-2 text-sm">
-                <span className={cn("font-semibold", candidate.selected && "text-brand")}>{candidate.name}</span>
-                {candidate.selected && <span className="badge-brand !px-2 !py-0.5 !text-[10px]">Selected</span>}
-              </div>
-              <div className="h-3 overflow-hidden rounded-full bg-subtle">
-                <div
-                  className={cn("h-full rounded-full transition-all duration-700", candidate.selected ? "bg-brand" : "bg-[#c4b5fd]")}
-                  style={{ width: `${Math.max(4, (Math.abs(candidate.f1) / maxF1) * 100)}%` }}
-                />
-              </div>
-              <span className="text-right font-mono text-xs font-bold">
-                {candidate.f1.toFixed(3)} {isClassification ? "F1" : "R²"} · CV {(candidate.cvScore ?? 0).toFixed(3)}
-              </span>
-            </div>
-          ))}
+        <div className="mt-6">
+          <ScoreComparisonChart candidates={run.candidates} scoreLabel={isClassification ? "Held-out F1" : "Held-out R²"} />
         </div>
       </section>
 

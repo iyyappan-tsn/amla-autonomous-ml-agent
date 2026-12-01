@@ -5,7 +5,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 
-from . import agent, ml, store
+from . import agent, ask, ml, store
 
 app = FastAPI(
     title="AMLA Autonomous ML Agent API",
@@ -34,6 +34,7 @@ def health() -> Dict[str, Any]:
         "service": "amla-python-backend",
         "version": "1.0.0",
         "agentMode": "llm-tool-calling" if __import__("os").getenv("OPENAI_API_KEY") else "deterministic-tool-calling",
+        "qaMode": "llm" if __import__("os").getenv("OPENAI_API_KEY") else "deterministic",
     }
 
 
@@ -115,6 +116,22 @@ def download_shap(run_id: str) -> FileResponse:
     if not path.exists():
         raise HTTPException(status_code=404, detail="SHAP image not found.")
     return FileResponse(path, media_type="image/png", filename=f"shap_{run_id}.png")
+
+
+@app.post("/api/runs/{run_id}/ask")
+def ask_about_data(run_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    question = payload.get("question")
+    if not isinstance(question, str):
+        raise HTTPException(status_code=400, detail="A question string is required.")
+    try:
+        result = ask.answer(run_id, question)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    if result is None:
+        raise HTTPException(status_code=404, detail="Run not found.")
+    return result
 
 
 @app.post("/api/runs/{run_id}/predict")

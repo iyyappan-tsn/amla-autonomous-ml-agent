@@ -46,7 +46,7 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [userEmail, setUserEmail] = useState("Demo User");
+  const [userEmail, setUserEmail] = useState("username@company.com");
 
   useEffect(() => {
     const supabase = createClient();
@@ -66,6 +66,8 @@ export function AppShell({
     router.push("/login");
     router.refresh();
   }
+
+  const accountName = userEmail.split("@")[0].replace(/[._-]+/g, " ").trim() || "Workspace User";
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -111,10 +113,10 @@ export function AppShell({
         </Link>
         <div className="mt-2 flex items-center gap-3 rounded-xl bg-subtle p-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white uppercase">
-            {userEmail.slice(0, 2)}
+            {accountName.slice(0, 2)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-bold text-ink">Workspace User</span>
+            <span className="block truncate text-xs font-bold capitalize text-ink">{accountName}</span>
             <span className="block truncate text-[11px] text-muted">{userEmail}</span>
           </span>
           <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out" className="text-muted hover:text-brand">

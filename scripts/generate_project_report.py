@@ -118,8 +118,8 @@ doc = BaseDocTemplate(
     topMargin=20 * mm,
     bottomMargin=20 * mm,
     title="AMLA Technical Project Report",
-    author="AMLA Development Team",
-    subject="Workflow, technology stack, advantages, limitations and roadmap",
+    author="Iyyappan S",
+    subject="Final year project: workflow, technology stack, advantages, limitations and roadmap",
 )
 frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="main")
 doc.addPageTemplates([PageTemplate(id="all", frames=[frame], onPage=header_footer)])
@@ -137,8 +137,10 @@ story += [
     Spacer(1, 18 * mm),
 ]
 cover_box = Table([
+    [p("<b>Developer</b>", cell), p("Iyyappan S", cell)],
+    [p("<b>Project type</b>", cell), p("Final year project", cell)],
     [p("<b>Project version</b>", cell), p("0.1.0", cell)],
-    [p("<b>Report date</b>", cell), p("28 November 2026", cell)],
+    [p("<b>Report date</b>", cell), p("1 December 2026", cell)],
     [p("<b>Project location</b>", cell), p("D:\\amla-app", cell)],
     [p("<b>Current status</b>", cell), p("Deployed full-stack implementation with verified Python FastAPI backend", cell)],
 ], colWidths=[45 * mm, 110 * mm])
@@ -149,7 +151,7 @@ cover_box.setStyle(TableStyle([
     ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
     ("LEFTPADDING", (0, 0), (-1, -1), 8),
 ]))
-story += [cover_box, Spacer(1, 16 * mm), p("Prepared after a full source-code inspection. No production files were modified to create this report.", small)]
+story += [cover_box, Spacer(1, 16 * mm), p("Final year project of Iyyappan S. Prepared after a full source-code inspection and live deployment verification.", small)]
 story.append(PageBreak())
 
 # Executive summary
@@ -162,6 +164,9 @@ story += [p(
 )]
 story += [p(
     "The agent layer calls real tools. With an OpenAI-compatible key it uses tool calling to plan and observe actual tool results. Without a key, the same verified tools run deterministically. Both modes produce real metrics and real artifacts; no results are fabricated."
+)]
+story += [p(
+    "The result screens now include richer visual analysis: feature-type donut charts, numeric histograms, column-level missing-value bars, grouped cross-validation versus held-out comparisons and a common-scale classification metric profile. An Ask About Your Data assistant answers natural-language questions from the stored run facts. It uses an OpenAI-compatible chat model when OPENAI_API_KEY is configured and a deterministic fact-based answer engine otherwise."
 )]
 story += [p("2. Exact Technology Versions", h1)]
 story += [p("Installed versions were read from the active frontend packages and Python environment in D:\\amla-app.")]
@@ -193,12 +198,14 @@ story += [p("The active architecture is a Next.js frontend proxying to a Python 
 arch = [
     ["Layer", "Implementation", "Notes"],
     ["Frontend", "Next.js App Router + React + Tailwind", "Marketing, auth, dashboard and result screens"],
-    ["Frontend API", "app/api/agent-run and app/api/backend/[...path]", "Proxies runs, artifacts and predictions to Python"],
-    ["Backend API", "backend/app/main.py", "FastAPI endpoints for runs, models, SHAP and predictions"],
+    ["Frontend API", "app/api/agent-run and app/api/backend/[...path]", "Proxies runs, artifacts, questions and predictions to Python"],
+    ["Backend API", "backend/app/main.py", "FastAPI endpoints for runs, models, SHAP, Q&A and predictions"],
     ["Agent layer", "backend/app/agent.py", "Real tool definitions and optional LLM tool-calling loop"],
     ["ML engine", "backend/app/ml.py", "pandas, sklearn, XGBoost, SHAP, metrics, joblib export"],
+    ["Visualization", "components/charts.tsx", "Accessible SVG donut, histogram, missing-value and score charts"],
+    ["Data assistant", "backend/app/ask.py", "Run-grounded Q&A with LLM or deterministic facts fallback"],
     ["Persistence", "backend/app/store.py", "SQLite runs and steps; artifacts on disk"],
-    ["LLM", "OpenAI-compatible chat/completions with tools", "Optional planner/observer; deterministic fallback"],
+    ["LLM", "OpenAI-compatible chat/completions with tools", "Optional planner/observer and Q&A; deterministic fallback"],
 ]
 story += [make_table(arch, [30 * mm, 58 * mm, 86 * mm])]
 story += [p("4. Actual Workflow: Upload to Download", h1)]
@@ -214,8 +221,10 @@ workflow = [
     ["8", "The best candidate is selected by mean CV score, then SHAP/permutation attribution and confusion matrix are produced."],
     ["9", "finalize_run saves SQLite records and serializes the fitted pipeline with joblib."],
     ["10", "The frontend stores the run and displays real tools, metrics, charts, confusion matrix and SHAP plot."],
-    ["11", "Download Model retrieves the actual .joblib artifact through the Next.js proxy."],
-    ["12", "The Predictions page uses the artifact for single-record and batch CSV inference."],
+    ["11", "Dataset Insights renders feature-type, numeric-distribution and missing-value visualizations; Model Performance renders grouped CV/held-out score comparisons."],
+    ["12", "Ask About Your Data posts a question to /api/runs/{id}/ask; the backend answers from stored profile, metrics and feature facts."],
+    ["13", "Download Model retrieves the actual .joblib artifact through the Next.js proxy."],
+    ["14", "The Predictions page uses the artifact for single-record and batch CSV inference."],
 ]
 story += [make_table(workflow, [18 * mm, 156 * mm])]
 story += [Spacer(1, 3 * mm), p("Verified end to end locally and on the deployed stack: sample CSV upload, backend run, proxied .joblib download (5,480 bytes), SHAP PNG (75,210 bytes), single prediction and batch CSV prediction all returned HTTP 200.", small)]
@@ -234,14 +243,18 @@ status_rows = [
     ["Best model selection", "Implemented", "Ranked by mean CV score with held-out F1/R2 as tie-breaker."],
     ["Human-readable UI", "Implemented", "Cards, prose, sortable tables and metric bars."],
     ["Interactive tables", "Implemented", "Dataset preview and algorithm metrics tables can be sorted."],
-    ["Charts / visual metrics", "Implemented", "CSS bar charts for candidates and feature importance."],
+    ["Charts / visual metrics", "Implemented", "Hand-built accessible SVG donut, histogram, missing-value and grouped score charts."],
+    ["Metric profile", "Implemented", "Accuracy, precision, recall and F1 shown on a common-scale bar profile."],
     ["Confusion matrix heatmap", "Implemented", "Actual matrix values rendered as a heatmap grid."],
     ["Feature importance / SHAP", "Implemented", "SHAP for tree/linear models, permutation importance fallback."],
+    ["Ask about the data", "Implemented", "Run-grounded Q&A with optional OpenAI LLM and deterministic facts fallback."],
     ["Downloadable .joblib model", "Implemented", "Serialized fitted sklearn/XGBoost pipeline."],
     ["Single prediction", "Implemented", "JSON record posted to /api/runs/{id}/predict."],
     ["Batch prediction CSV export", "Implemented", "CSV upload returns a predictions CSV download."],
     ["LLM tool-calling agent", "Implemented (optional)", "Tool calling with real observations; deterministic fallback without key."],
     ["Run history", "Implemented", "SQLite stores runs and steps; /runs lists them."],
+    ["Account identity", "Implemented", "Workspace email falls back to username@company.com when Supabase is not configured."],
+    ["Developer attribution", "Implemented", "Final year project of Iyyappan S in About, footer and report metadata."],
 ]
 story += [make_table(status_rows, [52 * mm, 24 * mm, 98 * mm])]
 story.append(PageBreak())
@@ -253,7 +266,9 @@ story += bullets([
     "Genuine cross-validation and held-out evaluation replace the earlier simulated metrics.",
     "The downloaded artifact is a fitted pipeline usable for independent inference.",
     "Single-record and batch prediction workflows are both exposed in the UI.",
-    "SHAP summary plot, confusion matrix and feature-importance bars are visible in the generated-model screen.",
+    "SHAP summary plot, confusion matrix, metric profile and feature-importance bars are visible in the generated-model screen.",
+    "Dataset Insights adds feature-type, numeric-distribution and missing-value visualizations without a chart dependency.",
+    "Ask About Your Data provides grounded answers from recorded facts and improves to free-form LLM answers when a key is configured.",
     "The agent executes real tools; LLM planning is optional and never fabricates metrics.",
     "Demo data is explicitly labelled, and real runs show the actual agent mode.",
     "Next.js proxy keeps browser requests same-origin while using a separate Python backend.",
@@ -262,7 +277,8 @@ story += [p("7. Remaining Limitations", h1)]
 story += bullets([
     "XML upload is not supported; only CSV, XLS and XLSX are accepted.",
     "Datasets are capped at 5,000 rows per run to keep deployment costs predictable.",
-    "LLM tool calling requires an API key; without it the deterministic tool sequence is used.",
+    "LLM tool calling and free-form Q&A require an API key; without it deterministic tooling and fact-based answers are used.",
+    "Q&A reads the stored run payload and does not query a live database or external dataset.",
     "Progress is shown as an indeterminate working state, not live streamed per-tool events.",
     "SQLite persistence is local to the backend container; Supabase can be added for shared history.",
     "Artifacts are stored on the backend filesystem; object storage is recommended for production scale.",
@@ -287,12 +303,14 @@ roadmap = [
     ["7. Evaluation depth", "Add ROC-AUC, per-class reports and calibration plots.", "Richer model comparison."],
 ]
 story += [make_table(roadmap, [30 * mm, 88 * mm, 56 * mm])]
-story += [p("10. Deployment and Submission Method", h1)]
+story += [p("10. Deployment, Attribution and Submission Method", h1)]
 story += bullets([
+    "Developer: Iyyappan S. This is a final year project.",
     "GitHub repository: https://github.com/iyyappan-tsn/amla-autonomous-ml-agent",
     "Deployed frontend (Vercel): https://amla-autonomous-ml-agent.vercel.app",
     "Deployed backend health (Render): https://amla-python-backend.onrender.com/health",
     "The Vercel project sets PYTHON_BACKEND_URL to the Render service URL and redeploys automatically from the main branch.",
+    "Q&A endpoint: POST /api/runs/{run_id}/ask with a JSON body such as {\"question\": \"Which model was selected?\"}. The frontend calls it through /api/backend.",
     "Submit the GitHub link, deployed frontend URL, backend health URL, and this PDF report.",
 ])
 story += [Spacer(1, 2 * mm), p("The deployed frontend was verified with the sample churn dataset: a real model was trained, the .joblib artifact and SHAP PNG were downloaded, and both single-record and batch CSV predictions succeeded.", small)]
@@ -301,7 +319,7 @@ story += [p(
     "AMLA now satisfies the core original vision: a user uploads a dataset, a tool-calling agent performs real ML engineering, models are trained and compared with proper libraries, results are explained visually, a reusable .joblib model is downloaded, and predictions are available for new records."
 )]
 story += [p(
-    "The strongest next improvements are live progress streaming, shared cloud persistence and API security. The current implementation is suitable for demonstration, evaluation and portfolio submission."
+    "The strongest next improvements are live progress streaming, shared cloud persistence and API security. The current implementation is suitable for demonstration, evaluation and final year project submission by Iyyappan S."
 )]
 
 doc.build(story)

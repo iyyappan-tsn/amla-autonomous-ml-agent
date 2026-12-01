@@ -195,12 +195,24 @@ export default function LandingPage() {
                 <CheckCircle2 className="size-3.5" /> Built for transparency
               </span>
             </div>
-            <p className="text-base leading-8 text-muted">
-              Machine learning often requires technical knowledge, data preparation and algorithm
-              expertise. AMLA aims to simplify this process through an autonomous AI agent that analyses
-              datasets, makes informed machine learning decisions and explains its actions. Our goal is to
-              make machine learning more understandable, accessible and efficient.
-            </p>
+            <div>
+              <p className="text-base leading-8 text-muted">
+                Machine learning often requires technical knowledge, data preparation and algorithm
+                expertise. AMLA aims to simplify this process through an autonomous AI agent that analyses
+                datasets, makes informed machine learning decisions and explains its actions. Our goal is to
+                make machine learning more understandable, accessible and efficient.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-sm font-extrabold text-brand">
+                  IS
+                </span>
+                <div>
+                  <p className="text-sm font-bold">Iyyappan S</p>
+                  <p className="mt-0.5 text-xs text-muted">Final year project developer</p>
+                </div>
+                <span className="badge-brand ml-auto">Final year project</span>
+              </div>
+            </div>
           </div>
         </section>
 
