@@ -34,7 +34,7 @@ def health() -> Dict[str, Any]:
         "service": "amla-python-backend",
         "version": "1.0.0",
         "agentMode": "llm-tool-calling" if __import__("os").getenv("OPENAI_API_KEY") else "deterministic-tool-calling",
-        "qaMode": "llm" if __import__("os").getenv("OPENAI_API_KEY") else "deterministic",
+        "qaMode": ask.qa_mode(),
     }
 
 

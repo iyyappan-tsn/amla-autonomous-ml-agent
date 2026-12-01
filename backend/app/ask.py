@@ -1,7 +1,7 @@
 import json
 import os
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional, Tuple
 
 import requests
 
@@ -12,6 +12,10 @@ Answer the user's question strictly from the supplied run facts (JSON context).
 Use exact numbers from the context. Do not invent data, rows, columns, metrics, or explanations.
 If the answer is not available in the context, say what is missing and suggest a relevant question.
 Be concise, practical and plain-language. Prefer two short paragraphs or a short bullet list."""
+
+FREE_QA_URL = "https://text.pollinations.ai/openai"
+FREE_QA_MODEL = "openai"
+_DISABLED_FLAGS = {"0", "false", "no", "off"}
 
 
 def _context(run: Dict[str, Any]) -> Dict[str, Any]:
@@ -40,16 +44,37 @@ def _context(run: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
-def _llm_answer(run: Dict[str, Any], question: str) -> str:
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not configured.")
-    base_url = (os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
-    context = json.dumps(_context(run), ensure_ascii=False)
+def _context_text(run: Dict[str, Any], limit: int = 12000) -> str:
+    """Keep the prompt inside the free provider's 16,000-character request limit."""
+    data = _context(run)
+    text = json.dumps(data, ensure_ascii=False)
+    if len(text) <= limit:
+        return text
+
+    data["previewRows"] = (data.get("previewRows") or [])[:3]
+    data["featureImportance"] = (data.get("featureImportance") or [])[:8]
+    data["candidates"] = (data.get("candidates") or [])[:6]
+    text = json.dumps(data, ensure_ascii=False)
+    if len(text) <= limit:
+        return text
+    return text[:limit] + "...[truncated]"
+
+
+def _chat_completion(
+    url: str,
+    model: str,
+    api_key: Optional[str],
+    run: Dict[str, Any],
+    question: str,
+    timeout: int = 30,
+) -> Tuple[str, str]:
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    context = _context_text(run)
     response = requests.post(
-        f"{base_url}/chat/completions",
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        url,
+        headers=headers,
         json={
             "model": model,
             "temperature": 0.2,
@@ -62,13 +87,44 @@ def _llm_answer(run: Dict[str, Any], question: str) -> str:
                 },
             ],
         },
-        timeout=30,
+        timeout=timeout,
     )
     response.raise_for_status()
-    content = response.json()["choices"][0]["message"].get("content")
+    payload = response.json()
+    content = payload["choices"][0]["message"].get("content")
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("The LLM returned an empty answer.")
-    return content.strip()
+    return content.strip(), str(payload.get("model") or model)
+
+
+def _free_enabled() -> bool:
+    return os.getenv("FREE_QA_ENABLED", "true").strip().lower() not in _DISABLED_FLAGS
+
+
+def qa_mode() -> str:
+    if os.getenv("OPENAI_API_KEY"):
+        return "llm"
+    if _free_enabled():
+        return "free-llm"
+    return "deterministic"
+
+
+def _llm_answer(run: Dict[str, Any], question: str) -> str:
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY is not configured.")
+    base_url = (os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("OPENAI_MODEL") or "gpt-4o-mini"
+    answer, _ = _chat_completion(f"{base_url}/chat/completions", model, api_key, run, question)
+    return answer
+
+
+def _free_llm_answer(run: Dict[str, Any], question: str) -> Tuple[str, str]:
+    url = (os.getenv("FREE_QA_URL") or FREE_QA_URL).rstrip("/")
+    if not (url.endswith("/openai") or url.endswith("/chat/completions")):
+        url = f"{url}/chat/completions"
+    model = os.getenv("FREE_QA_MODEL") or FREE_QA_MODEL
+    return _chat_completion(url, model, None, run, question, timeout=45)
 
 
 def _number(value: Any, digits: int = 3) -> str:
@@ -212,17 +268,34 @@ def answer(run_id: str, question: str) -> Optional[Dict[str, Any]]:
                 "model": os.getenv("OPENAI_MODEL") or "gpt-4o-mini",
             }
         except Exception as exc:
-            fallback = _heuristic_answer(run, clean)
             return {
                 "question": clean,
-                "answer": fallback,
+                "answer": _heuristic_answer(run, clean),
                 "mode": "deterministic-fallback",
                 "note": f"LLM unavailable ({str(exc)[:160]}). Answered from recorded run facts.",
+            }
+
+    if _free_enabled():
+        try:
+            answer, model = _free_llm_answer(run, clean)
+            return {
+                "question": clean,
+                "answer": answer,
+                "mode": "free-llm",
+                "model": model,
+                "note": "Free community model, best effort and rate-limited. Answers remain grounded in this run's facts.",
+            }
+        except Exception as exc:
+            return {
+                "question": clean,
+                "answer": _heuristic_answer(run, clean),
+                "mode": "deterministic-fallback",
+                "note": f"Free LLM unavailable ({str(exc)[:160]}). Answered from recorded run facts.",
             }
 
     return {
         "question": clean,
         "answer": _heuristic_answer(run, clean),
         "mode": "deterministic",
-        "note": "Answered from recorded run facts. Add OPENAI_API_KEY for free-form LLM answers.",
+        "note": "Answered from recorded run facts. Enable FREE_QA_ENABLED for a no-key LLM answer.",
     }

@@ -120,7 +120,13 @@ export function DataAskPanel({
                       {message.role === "assistant" && (
                         <div className="mb-2 flex flex-wrap items-center gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
-                            {message.mode === "llm" ? "LLM answer" : message.mode === "deterministic-fallback" ? "Facts fallback" : "Run facts"}
+                            {message.mode === "llm"
+                              ? "LLM answer"
+                              : message.mode === "free-llm"
+                                ? "Free LLM answer"
+                                : message.mode === "deterministic-fallback"
+                                  ? "Facts fallback"
+                                  : "Run facts"}
                           </span>
                           {message.mode !== "llm" && <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted">no key required</span>}
                         </div>
@@ -170,7 +176,7 @@ export function DataAskPanel({
               </button>
             </form>
             <p className="mt-3 text-[11px] leading-5 text-muted">
-              Answers are grounded in this run&apos;s profile and metrics. The assistant uses an LLM when <code className="font-mono text-[10px]">OPENAI_API_KEY</code> is configured; otherwise it answers deterministically from the recorded facts.
+              Answers are grounded in this run&apos;s profile and metrics. The assistant uses <code className="font-mono text-[10px]">OPENAI_API_KEY</code> when configured; otherwise it tries a free no-key community LLM, then falls back to deterministic run facts. Free LLM requests are rate-limited.
             </p>
           </>
         )}
